@@ -18,13 +18,14 @@ def validate(line: str) -> None:
         raise ValueError("entry must not have leading/trailing whitespace")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
-    if not 1 <= len(line) <= 140:
-        raise ValueError(f"entry is {len(line)} characters; gate is 1-140")
+    # The file adds a trailing newline, so keep the whole file in gate too.
+    if not 1 <= len(line) + 1 <= 140:
+        raise ValueError(f"entry file is {len(line) + 1} characters; gate is 1-140")
 
 
 def main() -> None:
     validate(LINE)
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
     print(LINE)
