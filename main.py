@@ -1,34 +1,40 @@
 #!/usr/bin/env python3
-"""Print the sleeping-through-the-alarm excuse and write it to entry.txt."""
+"""Emit the oversleeping excuse to stdout and to entry.txt."""
 
 import os
 from pathlib import Path
 
-LINE = (
+EXCUSE = (
     "Sorry, I hid my phone in my shoe across the room so I'd have to "
     "get up for the alarm. I woke at noon wearing the shoe."
 )
+MAX_FILE_CHARS = 140
 
 
-def validate(line: str) -> None:
-    """Fail loudly if the entry leaves the 1-140 character gate."""
-    if not line.strip():
-        raise ValueError("entry must not be empty")
-    if line != line.strip():
-        raise ValueError("entry must not have leading/trailing whitespace")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    # The file adds a trailing newline, so keep the whole file in gate too.
-    if not 1 <= len(line) + 1 <= 140:
-        raise ValueError(f"entry file is {len(line) + 1} characters; gate is 1-140")
+def check_gate(text: str) -> None:
+    """Reject anything outside the one-line, 1-140 character gate."""
+    if text.strip() == "":
+        raise ValueError("the excuse must not be blank")
+    if text != text.strip():
+        raise ValueError("the excuse must not carry outer whitespace")
+    if "\n" in text or "\r" in text:
+        raise ValueError("the excuse must stay on one line")
+    file_chars = len(text) + 1  # the trailing newline counts too
+    if file_chars < 1 or file_chars > MAX_FILE_CHARS:
+        raise ValueError(f"entry file would be {file_chars} characters")
+
+
+def output_path() -> Path:
+    """Resolve where entry.txt belongs for this run."""
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "entry.txt"
 
 
 def main() -> None:
-    validate(LINE)
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-    print(LINE)
+    check_gate(EXCUSE)
+    output_path().write_text(EXCUSE + "\n", encoding="utf-8")
+    print(EXCUSE)
 
 
 if __name__ == "__main__":
